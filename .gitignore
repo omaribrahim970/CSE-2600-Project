@@ -1,0 +1,8 @@
+# raw data downloads and large generated files
+*.csv.zip
+data/*.csv
+results/**/test_predictions.parquet
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
