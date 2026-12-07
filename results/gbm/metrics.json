@@ -1,0 +1,33 @@
+{
+  "test_rows": 672612,
+  "test_lifters": 41839,
+  "test_success_rate": 0.7061753284211403,
+  "best_iteration": 959,
+  "params": {
+    "objective": "binary",
+    "metric": "binary_logloss",
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "min_child_samples": 200,
+    "feature_fraction": 0.8,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "lambda_l2": 1.0,
+    "cat_smooth": 20,
+    "seed": 42
+  },
+  "models": {
+    "Overall rate": {
+      "roc_auc": 0.5,
+      "log_loss": 0.605541257421256
+    },
+    "Baseline (lift x attempt)": {
+      "roc_auc": 0.6854350398962956,
+      "log_loss": 0.5589541473836886
+    },
+    "LightGBM": {
+      "roc_auc": 0.7444934320568801,
+      "log_loss": 0.5244105206681188
+    }
+  }
+}
