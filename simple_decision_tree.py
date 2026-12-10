@@ -16,9 +16,9 @@ from sklearn.tree import DecisionTreeClassifier, plot_tree
 from sklearn.metrics import confusion_matrix, roc_auc_score
 
 
-# ======================================================================
+
 # 1. Get the data
-# ======================================================================
+
 
 import glob, os, urllib.request, zipfile
 
@@ -44,9 +44,7 @@ df["Date"] = pd.to_datetime(df["Date"])
 print(f"{len(df):,} rows (one per lifter per meet)")
 
 
-# ======================================================================
 # 2. Clean the meets
-# ======================================================================
 
 # Remove duplicates; keep full-power (SBD) meets from 2010 on, raw or single-ply, male or female;
 # drop no-shows (NS) and doping DQs (DD); drop entries with no attempt data;
@@ -76,9 +74,7 @@ for lift in LIFTS:
     print(f"{lift}: {typo[lift].sum()} lifts skipped")
 
 
-# ======================================================================
 # 3. Make one row per attempt
-# ======================================================================
 
 # Each meet entry becomes up to 6 rows: the 2nd and 3rd attempt on each lift.
 # made (the target) = 1 if the weight is positive, 0 if negative.
@@ -122,9 +118,7 @@ print(f"{len(att):,} attempts left, {att['Name'].nunique():,} lifters")
 print(f"Made overall: {100 * att['made'].mean():.1f}%")
 
 
-# ======================================================================
 # 4. Predictors and target
-# ======================================================================
 
 # Target: made. Predictors: only things known BEFORE the attempt
 # (best lift, total, place and points are left out: that would be leakage).
@@ -139,9 +133,7 @@ y = att["made"]
 print(X.head())
 
 
-# ======================================================================
 # 5. Split by lifter: 72% training, 8% validation, 20% test
-# ======================================================================
 
 # Each lifter goes into exactly one group, so the tree is tested on people it has never seen.
 lifter_id = pd.factorize(att["Name"])[0]
@@ -162,9 +154,7 @@ test = att["group"] == "test"
 print(att.groupby("group")["Name"].nunique().rename("lifters"))
 
 
-# ======================================================================
 # 6. How a decision tree learns
-# ======================================================================
 
 # The tree tries every predictor and cut-off, keeps the question that makes the boxes least
 # mixed (Gini impurity = 1 - (share made^2 + share missed^2)), and repeats inside each box.
@@ -174,9 +164,7 @@ tree.fit(X[train], y[train])
 print(tree)
 
 
-# ======================================================================
 # 7. The tree, in plain words
-# ======================================================================
 
 # Plain-English questions for the yes/no predictors
 QUESTION = {"third_attempt": "3rd attempt?", "made_previous": "Made the last attempt?",
@@ -234,9 +222,7 @@ chance = tree.predict_proba(lifter[PREDICTORS])[0, 1]
 print(f"Chance he makes it: {100 * chance:.0f}%  ->  prediction: {'made' if chance >= 0.5 else 'missed'}")
 
 
-# ======================================================================
 # 8. Test it on lifters it has never seen
-# ======================================================================
 
 chance_made = tree.predict_proba(X[test])[:, 1]
 predicted = (chance_made >= 0.5).astype(int)
@@ -261,6 +247,4 @@ results = pd.DataFrame([
 print(results.to_string(index=False))
 
 
-# ======================================================================
 # What it tells us
-# ======================================================================
